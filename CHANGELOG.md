@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — surface-aware icon resolution + consumer declaration
+
+- The search magnifier now resolves through the platform's surface-aware live
+  source: `runtimeResolveVariant("ui", "solid", "search")` instead of the
+  pre-surface two-argument `registryProvider.resolve("ui", "search")`. Under
+  platform v1.8.1 the two-argument call answered `null`, so the themed
+  `ui-search.svg` never painted and every refresh fell back to the stock
+  symbolic magnifier. The symbolic fallback is unchanged.
+- Add `icon-consumers.yaml`: this app's declaration for the platform consumer
+  contract (`id: wallpaper-selector`, `surfaces: [solid]`, group `ui` painted in
+  the selector window). Validated by the new `tests/icon-consumers.test.mjs`
+  gate; the app-contract and drift gates now name the runtime source instead of
+  the retired `adapters/icon` import.
+- Bump the local/CI `ags-platform` pin from `v1.1.0` to `v1.8.1`. `contracts`
+  stays `v0.12.0`.
+- `make typecheck` re-links the gitignored `node_modules/ags-platform` shortcut
+  after `deps` (npm prunes the extraneous symlink), so a fresh worktree's
+  `make gates` is no longer order-dependent.
+
 ## v0.6.29 — 2026-11-20
 
 - Settings are now the mock's **in-page panel** (`.settings-pop`), not a

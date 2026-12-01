@@ -62,13 +62,19 @@ no self-hosted runner and no CI secret dependency.
 - `make bundle` — LOCAL: `ags bundle app.tsx build/ags-wallpaper-selector.js`.
 - `make gates` — all of the above.
 
-The program tuple is `ags-platform` v1.1.0 / `contracts` v0.12.0, local-only in
+The program tuple is `ags-platform` v1.8.1 / `contracts` v0.12.0, local-only in
 this run. `.dev/` is gitignored; never commit a fetched platform,
 `node_modules/`, `@girs/`, generated `tsconfig.json` or bundle output.
 
+Icons come from the live runtime source, not the vendored registry:
+`ui/OverlayWindow.tsx`'s `searchUiIcon` resolves the magnifier through
+`runtimeResolveVariant("ui", "solid", "search")` (`ui` serves that surface only).
+`icon-consumers.yaml` is this repo's icon-usage declaration for the platform
+consumer contract; `tests/icon-consumers.test.mjs` reads and cross-checks it.
+
 ## 5. Live refresh invariants
 
-Platform v1.1.0's `createAppearanceRefreshHandler` owns the
+The platform's `createAppearanceRefreshHandler` owns the
 `appearance-refresh <genHash>` transport and the generation-bound ledger;
 `createAppearance` reads `current/manifest.json` and
 `current/appearance/<configDir>.css` behind the one `current` hop.

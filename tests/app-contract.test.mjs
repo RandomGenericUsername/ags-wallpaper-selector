@@ -278,9 +278,9 @@ test("the contracts v0.12.0 manifest schema agrees with the platform", () => {
   );
 });
 
-test("the Makefile pins the v1.1.0 platform / v0.12.0 contracts tuple", () => {
+test("the Makefile pins the v1.8.1 platform / v0.12.0 contracts tuple", () => {
   const makefile = readText("Makefile");
-  assert.match(makefile, /^AGS_PLATFORM_VERSION := v1\.1\.0$/m);
+  assert.match(makefile, /^AGS_PLATFORM_VERSION := v1\.8\.1$/m);
   assert.match(makefile, /^CONTRACTS_VERSION := v0\.12\.0$/m);
 });
 
@@ -363,7 +363,8 @@ test("the wrapper exposes only the chrome refresher to app.tsx", () => {
 test("the selector consumes the one platform event client, icon provider and Appearance", () => {
   const window = readText("ui", "OverlayWindow.tsx");
   assert.match(window, /from\s+"ags-platform\/adapters\/event-bus"/);
-  assert.match(window, /from\s+"ags-platform\/adapters\/icon"/);
+  assert.match(window, /from\s+"ags-platform\/adapters\/icon-runtime"/);
+  assert.match(window, /runtimeResolveVariant\("ui", "solid", "search"\)/);
   assert.match(window, /WALLPAPER_STATE_TOPIC = "wallpaper\.state"/);
   assert.match(window, /from\s+"ags-platform\/ports\/appearance"/);
   assert.doesNotMatch(window, /theme\.apply|skin\.apply|appearance\.apply/);

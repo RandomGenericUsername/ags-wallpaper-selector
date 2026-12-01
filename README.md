@@ -93,7 +93,7 @@ the app-declared surfaces.
 
 ## Local development
 
-The program tuple is `ags-platform` v1.1.0 / `contracts` v0.12.0. Those tags are
+The program tuple is `ags-platform` v1.8.1 / `contracts` v0.12.0. Those tags are
 local-only in this run; the local gates use gitignored symlinks under `.dev/`.
 
 ```sh

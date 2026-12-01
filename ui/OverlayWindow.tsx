@@ -22,7 +22,7 @@ import app from "ags/gtk4/app";
 import GdkPixbuf from "gi://GdkPixbuf?version=2.0";
 import GLib from "gi://GLib?version=2.0";
 import { domainEvents } from "ags-platform/adapters/event-bus";
-import { registryProvider } from "ags-platform/adapters/icon";
+import { runtimeResolveVariant } from "ags-platform/adapters/icon-runtime";
 import type { Appearance } from "ags-platform/ports/appearance";
 import { applyWallpaper } from "../lib/apply";
 import {
@@ -96,12 +96,15 @@ export function refreshWallpaperSelectorChrome(): void {
   refreshChrome?.();
 }
 
-/** The magnifier from the platform IconProvider (palette-tinted or themed). */
+/** The magnifier from the live runtime icon source (palette-tinted or themed). */
 function searchUiIcon(): Gtk.Widget {
-  const source = registryProvider.resolve("ui", "search");
-  if (source !== null && source.kind === "file") {
+  // `ui` is a `solid` group in the corpus, so the search glyph is resolved on
+  // that surface. A `null` answer (no art, a bare desktop, an unwritten runtime
+  // manifest) falls through to the stock symbolic magnifier below.
+  const path = runtimeResolveVariant("ui", "solid", "search");
+  if (path !== null) {
     try {
-      const pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(source.path, 15, 15);
+      const pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(path, 15, 15);
       const picture = Gtk.Picture.new_for_paintable(
         Gdk.Texture.new_for_pixbuf(pixbuf),
       );
@@ -113,15 +116,9 @@ function searchUiIcon(): Gtk.Widget {
       return picture;
     } catch (error) {
       console.error(
-        `wallpaper-selector: cannot load search icon ${source.path}: ${error}`,
+        `wallpaper-selector: cannot load search icon ${path}: ${error}`,
       );
     }
-  } else if (source !== null && source.kind === "name") {
-    const named = Gtk.Image.new_from_icon_name(source.name);
-    named.set_pixel_size(15);
-    named.set_halign(Gtk.Align.CENTER);
-    named.set_valign(Gtk.Align.CENTER);
-    return named;
   }
   const fallback = Gtk.Image.new_from_icon_name("system-search-symbolic");
   fallback.set_pixel_size(15);

@@ -255,8 +255,13 @@ check(
   true,
 );
 check(
-  "window imports the platform IconProvider",
-  /from\s+"ags-platform\/adapters\/icon"/.test(windowSource),
+  "window imports the platform runtime icon source",
+  /from\s+"ags-platform\/adapters\/icon-runtime"/.test(windowSource),
+  true,
+);
+check(
+  "window resolves the search glyph on the solid ui surface",
+  windowSource.includes('runtimeResolveVariant("ui", "solid", "search")'),
   true,
 );
 check(
