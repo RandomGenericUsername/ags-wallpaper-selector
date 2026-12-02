@@ -17,6 +17,7 @@
 - [REQ-005-overlay-redesign/ticket.md](./REQ-005-overlay-redesign/ticket.md) — Redesign the wallpaper selector as a full-monitor desktop overlay | `in-progress` | links: worktree `.worktrees/REQ-005/`, branch `ticket/REQ-005-overlay-redesign`; design + normative mock, implementation pending
 - [REQ-006-generations-v3/ticket.md](./REQ-006-generations-v3/ticket.md) — Move the wallpaper selector to Generations v3 | `done` | links: worktree `.worktrees/REQ-006/`, branch `ticket/REQ-006-generations-v3`; gates green, fast-forward merged to main, tagged v0.5.0
 - [REQ-007-icon-consumers/ticket.md](./REQ-007-icon-consumers/ticket.md) — Resolve the search glyph on the solid surface and declare icon usage | `done` | links: worktree `.worktrees/REQ-007/`, branch `ticket/REQ-007-icon-consumers`, tag `v0.6.30`
+- [REQ-008-icon-consumer-manifest/ticket.md](./REQ-008-icon-consumer-manifest/ticket.md) — Adopt the authored consumer manifest (icon-consumer.yaml) | `in-progress` | links: worktree `.worktrees/REQ-008/`, branch `ticket/REQ-008-icon-consumer-manifest`
 
 ## Bugs
 
