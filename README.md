@@ -93,11 +93,13 @@ the app-declared surfaces.
 
 ## Local development
 
-The program tuple is `ags-platform` v1.8.1 / `contracts` v0.12.0. Those tags are
+The program tuple is `ags-platform` v1.9.0 / `contracts` v0.12.0. Those tags are
 local-only in this run; the local gates use gitignored symlinks under `.dev/`.
 
 ```sh
 make test          # pure unit + model + settings/placement/state/commit tests (Node only)
+make consumer      # regenerate icon-consumer.json + consumer-registry.json from the YAML
+make consumer-check  # fail when the generated consumer artifacts are stale
 make conformance   # manifest + handler + template gate
 make drift         # shared event client <-> contracts drift gate
 make typecheck     # LOCAL desktop stack: ags + GIR declarations
@@ -105,7 +107,8 @@ make bundle        # LOCAL: `ags bundle app.tsx build/ags-wallpaper-selector.js`
 make gates         # all of the above
 ```
 
-`make test`, `make conformance` and `make drift` are the stock-runner gates.
+`make test`, `make conformance`, `make drift` and `make consumer-check` are the
+stock-runner gates.
 Typecheck is local and authoritative; CI deliberately has no self-hosted job
 (AD-19/AD-23).
 

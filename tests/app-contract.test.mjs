@@ -278,9 +278,9 @@ test("the contracts v0.12.0 manifest schema agrees with the platform", () => {
   );
 });
 
-test("the Makefile pins the v1.8.1 platform / v0.12.0 contracts tuple", () => {
+test("the Makefile pins the v1.9.0 platform / v0.12.0 contracts tuple", () => {
   const makefile = readText("Makefile");
-  assert.match(makefile, /^AGS_PLATFORM_VERSION := v1\.8\.1$/m);
+  assert.match(makefile, /^AGS_PLATFORM_VERSION := v1\.9\.0$/m);
   assert.match(makefile, /^CONTRACTS_VERSION := v0\.12\.0$/m);
 });
 
@@ -364,7 +364,10 @@ test("the selector consumes the one platform event client, icon provider and App
   const window = readText("ui", "OverlayWindow.tsx");
   assert.match(window, /from\s+"ags-platform\/adapters\/event-bus"/);
   assert.match(window, /from\s+"ags-platform\/adapters\/icon-runtime"/);
-  assert.match(window, /runtimeResolveVariant\("ui", "solid", "search"\)/);
+  assert.match(
+    window,
+    /runtimeResolveVariant\(\s*SEARCH_SLOT\.group,\s*SEARCH_SLOT\.surface,\s*SEARCH_SLOT\.variant,?\s*\)/,
+  );
   assert.match(window, /WALLPAPER_STATE_TOPIC = "wallpaper\.state"/);
   assert.match(window, /from\s+"ags-platform\/ports\/appearance"/);
   assert.doesNotMatch(window, /theme\.apply|skin\.apply|appearance\.apply/);

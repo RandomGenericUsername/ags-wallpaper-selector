@@ -25,6 +25,7 @@ import { domainEvents } from "ags-platform/adapters/event-bus";
 import { runtimeResolveVariant } from "ags-platform/adapters/icon-runtime";
 import type { Appearance } from "ags-platform/ports/appearance";
 import { applyWallpaper } from "../lib/apply";
+import { SEARCH_SLOT } from "./consumer";
 import {
   formatMeta,
   variantsFor,
@@ -98,10 +99,16 @@ export function refreshWallpaperSelectorChrome(): void {
 
 /** The magnifier from the live runtime icon source (palette-tinted or themed). */
 function searchUiIcon(): Gtk.Widget {
-  // `ui` is a `solid` group in the corpus, so the search glyph is resolved on
-  // that surface. A `null` answer (no art, a bare desktop, an unwritten runtime
-  // manifest) falls through to the stock symbolic magnifier below.
-  const path = runtimeResolveVariant("ui", "solid", "search");
+  // The address comes from the `selector-search` slot in `icon-consumer.yaml`
+  // (group/surface/variant), not from a literal here. `ui` is a `solid` group
+  // in the corpus, so the glyph is resolved on that surface. A `null` answer
+  // (no art, a bare desktop, an unwritten runtime manifest) falls through to
+  // the stock symbolic magnifier below.
+  const path = runtimeResolveVariant(
+    SEARCH_SLOT.group,
+    SEARCH_SLOT.surface,
+    SEARCH_SLOT.variant,
+  );
   if (path !== null) {
     try {
       const pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(path, 15, 15);

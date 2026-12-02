@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased — surface-aware icon resolution + consumer declaration
+## Unreleased — authored consumer manifest (REQ-008)
+
+- Replace the tool-side `icon-consumers.yaml` with the ONE authored
+  `icon-consumer.yaml` (doc 118 §4; platform v1.9.0): panel `selector-window`
+  with the slot `selector-search` (group `ui`, surface `solid`, variant
+  `search`).
+- `make consumer` builds `icon-consumer.json` + `consumer-registry.json` from
+  the authored YAML with the host `python3` + PyYAML, validating both with the
+  platform readers and linting the corpus. `make consumer-check` is the drift
+  gate and part of `make ci`; a hand edit of the JSON cannot pass.
+- `searchUiIcon` resolves `SEARCH_SLOT` (the manifest slot address) instead of
+  the literal `("ui", "solid", "search")`. The stock symbolic magnifier stays
+  as the fallback.
+- New `tests/consumer-manifest.test.mjs` covers the manifest shape, corpus
+  lint, registry, slot lookup and the source binding.
+- Bump the local/CI `ags-platform` pin to `v1.9.0`; `contracts` stays
+  `v0.12.0`.
+
+## v0.6.30 — 2026-12-01 — surface-aware icon resolution + consumer declaration
 
 - The search magnifier now resolves through the platform's surface-aware live
   source: `runtimeResolveVariant("ui", "solid", "search")` instead of the

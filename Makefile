@@ -1,12 +1,16 @@
-.PHONY: help platform-dev contracts-dev deps types test conformance drift ci bundle typecheck gates clean
+.PHONY: help platform-dev contracts-dev deps types test conformance drift ci bundle typecheck gates consumer consumer-check clean
 
 # The program tuple this app builds/tests against (AD-31/AD-34). Platform
-# v1.8.1 is the surface-aware live icon source and the icon-consumer
-# declaration contract this app consumes; contracts v0.12.0 freezes the
-# generation-bound appearance-refresh protocol. The tuple is LOCAL-ONLY in this
-# run: local gates symlink it from .dev/ (gitignored), CI checks out the tags
-# explicitly once published.
-AGS_PLATFORM_VERSION := v1.8.1
+# v1.9.0 adds the typed CONSUMER MANIFEST (doc 118 §4):
+# `ports/consumer-manifest` (`readConsumerManifest`, `lintConsumerManifest`,
+# `readConsumerRegistry`, `lintConsumerNames`). This app authors ONE
+# `icon-consumer.yaml` (REQ-008), builds `icon-consumer.json` +
+# `consumer-registry.json` from it and resolves the search glyph through the
+# manifest slot. contracts v0.12.0 freezes the generation-bound
+# appearance-refresh protocol. The tuple is LOCAL-ONLY in this run: local gates
+# symlink it from .dev/ (gitignored), CI checks out the tags explicitly once
+# published.
+AGS_PLATFORM_VERSION := v1.9.0
 CONTRACTS_VERSION := v0.12.0
 AGS_PLATFORM_REPO := https://github.com/RandomGenericUsername/ags-platform.git
 CONTRACTS_REPO := https://github.com/RandomGenericUsername/contracts.git
@@ -23,11 +27,13 @@ help:
 	@echo "make drift        shared event client <-> contracts drift gate"
 	@echo "make typecheck    desktop-stack tsc gate (LOCAL; needs ags + GIR)"
 	@echo "make bundle       ags bundle smoke build (LOCAL; needs ags)"
-	@echo "make ci           stock-runner gate: test + conformance + drift"
-	@echo "make gates        all local gates: test + conformance + drift + bundle + typecheck"
+	@echo "make ci           stock-runner gate: test + conformance + drift + consumer-check"
+	@echo "make gates        all local gates: test + conformance + drift + consumer-check + bundle + typecheck"
+	@echo "make consumer     regenerate icon-consumer.json + consumer-registry.json from the YAML"
+	@echo "make consumer-check  fail when the generated consumer artifacts are stale"
 	@echo ""
 	@echo "Local-only tuple: put a checkout/symlink at"
-	@echo "  .dev/ags-platform/v1.8.1  (or AGS_PLATFORM_DEV=/path/to/ags-platform)"
+	@echo "  .dev/ags-platform/v1.9.0  (or AGS_PLATFORM_DEV=/path/to/ags-platform)"
 	@echo "  .dev/contracts/v0.12.0    (or CONTRACTS_ROOT=/path/to/contracts)"
 
 # The platform shortcut. It MUST point outside node_modules: Node refuses to
@@ -100,8 +106,8 @@ types:
 # modules; nothing reachable imports `gi://*` or `ags/*`.
 test: platform-dev
 	@command -v node >/dev/null || { echo "FAIL: test: node is not on PATH" >&2; exit 1; }
-	@echo "==> test: node --test tests/unit.test.mjs tests/commit-flow.test.mjs tests/no-contrast-surface.test.mjs tests/control-bar-layout.test.mjs tests/appearance-consumption.test.mjs tests/settings.test.mjs tests/placement.test.mjs tests/state.test.mjs tests/palette-hint.test.mjs tests/icon-consumers.test.mjs"
-	node --test tests/unit.test.mjs tests/commit-flow.test.mjs tests/no-contrast-surface.test.mjs tests/control-bar-layout.test.mjs tests/appearance-consumption.test.mjs tests/settings.test.mjs tests/placement.test.mjs tests/state.test.mjs tests/palette-hint.test.mjs tests/icon-consumers.test.mjs
+	@echo "==> test: node --test tests/unit.test.mjs tests/commit-flow.test.mjs tests/no-contrast-surface.test.mjs tests/control-bar-layout.test.mjs tests/appearance-consumption.test.mjs tests/settings.test.mjs tests/placement.test.mjs tests/state.test.mjs tests/palette-hint.test.mjs tests/consumer-manifest.test.mjs"
+	node --test tests/unit.test.mjs tests/commit-flow.test.mjs tests/no-contrast-surface.test.mjs tests/control-bar-layout.test.mjs tests/appearance-consumption.test.mjs tests/settings.test.mjs tests/placement.test.mjs tests/state.test.mjs tests/palette-hint.test.mjs tests/consumer-manifest.test.mjs
 	@echo "==> test: node tests/model.test.mjs"
 	node tests/model.test.mjs
 
@@ -124,7 +130,26 @@ drift: platform-dev contracts-dev
 	CONTRACTS_REPO="$(CONTRACTS_ROOT)" node tests/event-contract-drift.mjs
 
 # Stock-runner gate: exactly what CI runs. No AGS, no GTK, no generated GIR.
-ci: test conformance drift
+ci: test conformance drift consumer-check
+
+# The two generated consumer artifacts, from the AUTHORED manifest (REQ-008).
+# The generator converts icon-consumer.yaml to JSON with the host python3 +
+# PyYAML (no npm YAML dependency in the app), derives the code registry from
+# `lib/consumer-registry.ts`, validates both with the platform readers and
+# lints the corpus. `--check` is the drift gate a hand edit cannot pass.
+consumer: platform-dev
+	@command -v node >/dev/null || { echo "FAIL: consumer: node is not on PATH" >&2; exit 1; }
+	@command -v python3 >/dev/null || { echo "FAIL: consumer: python3 is not on PATH" >&2; exit 1; }
+	@python3 -c 'import yaml' 2>/dev/null || { echo "FAIL: consumer: python3 PyYAML is missing" >&2; exit 1; }
+	@echo "==> consumer: node scripts/gen-icon-consumer.mjs"
+	node scripts/gen-icon-consumer.mjs
+
+consumer-check: platform-dev
+	@command -v node >/dev/null || { echo "FAIL: consumer-check: node is not on PATH" >&2; exit 1; }
+	@command -v python3 >/dev/null || { echo "FAIL: consumer-check: python3 is not on PATH" >&2; exit 1; }
+	@python3 -c 'import yaml' 2>/dev/null || { echo "FAIL: consumer-check: python3 PyYAML is missing" >&2; exit 1; }
+	@echo "==> consumer-check: node scripts/gen-icon-consumer.mjs --check"
+	node scripts/gen-icon-consumer.mjs --check
 
 # AGS bundle smoke build. This catches an esbuild resolution/import error that
 # the pure tests cannot see; it is a LOCAL gate because it needs the ags CLI.
@@ -169,7 +194,7 @@ typecheck: deps types platform-dev
 	echo "    OK: 0 errors in the ags-wallpaper-selector tree"; \
 	rm -f "$$log"
 
-gates: test conformance drift bundle typecheck
+gates: test conformance drift consumer-check bundle typecheck
 
 clean:
 	@rm -rf build

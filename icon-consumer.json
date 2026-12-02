@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wallpaper-selector",
+  "slots": [
+    {
+      "id": "selector-search",
+      "group": "ui",
+      "surface": "solid",
+      "variant": "search",
+      "size": 15
+    }
+  ],
+  "panels": [
+    {
+      "id": "selector-window",
+      "label": "Wallpaper selector",
+      "trigger": {
+        "slot": "selector-search",
+        "open": "selectorOpen"
+      },
+      "elements": [
+        {
+          "kind": "icon",
+          "id": "selector-window-search",
+          "slot": "selector-search"
+        }
+      ]
+    }
+  ]
+}

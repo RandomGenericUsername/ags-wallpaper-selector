@@ -260,8 +260,10 @@ check(
   true,
 );
 check(
-  "window resolves the search glyph on the solid ui surface",
-  windowSource.includes('runtimeResolveVariant("ui", "solid", "search")'),
+  "window resolves the search glyph through the manifest slot",
+  /runtimeResolveVariant\(\s*SEARCH_SLOT\.group,\s*SEARCH_SLOT\.surface,\s*SEARCH_SLOT\.variant,?\s*\)/.test(
+    windowSource,
+  ),
   true,
 );
 check(
