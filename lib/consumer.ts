@@ -12,7 +12,16 @@
  * structure; the app carries the resolve call.
  */
 
-import type { ConsumerManifest, ConsumerSlot } from "ags-platform/ports/consumer-manifest"
+import {
+  lintConsumerNames,
+  type ConsumerManifest,
+  type ConsumerRegistry,
+  type ConsumerSlot,
+} from "ags-platform/ports/consumer-manifest"
+import {
+  loadRuntimeConsumerManifest as loadRuntimeConsumerManifestCore,
+  type RuntimeConsumerManifest,
+} from "ags-platform/ports/consumer-runtime"
 import type { IconSurface } from "ags-platform/ports/icon-source"
 
 /** The three facts an icon address needs: group, surface, literal variant. */
@@ -57,5 +66,40 @@ export function slotAddress(
     group: slot.group,
     surface: slot.surface,
     variant: slot.variant ?? fallback.variant,
+  }
+}
+
+/**
+ * Choose the manifest the app binds to (REQ-155; platform v1.9.1).
+ *
+ * The platform loader already prefers the runtime projection and falls back
+ * to the bundled JSON on a missing or invalid file. This seam adds the one
+ * check the platform cannot make on its own: the runtime projection can be
+ * written by the bench, so its code names must still match the build-time
+ * registry (`lintConsumerNames`). A mismatch falls back to the bundled copy
+ * instead of rendering a blank glyph.
+ *
+ * PURE: takes already-parsed data and the bundled copy. A bad runtime
+ * manifest never throws here; a broken bundled manifest still throws (there
+ * is no second fallback), and the caller keeps startup non-fatal.
+ */
+export interface SelectedConsumerManifest extends RuntimeConsumerManifest {
+  /** True when the loaded manifest's code names missed the registry. */
+  readonly registryMismatch?: boolean
+}
+
+export function selectConsumerManifest(
+  loaded: RuntimeConsumerManifest,
+  bundled: unknown,
+  registry: ConsumerRegistry,
+  id: string,
+): SelectedConsumerManifest {
+  if (lintConsumerNames(loaded.manifest, registry).length === 0) return loaded
+  const fallback = loadRuntimeConsumerManifestCore(undefined, bundled, id)
+  return {
+    manifest: fallback.manifest,
+    source: "bundled",
+    issue: `consumer manifest "${id}" names code the registry does not declare; using the bundled manifest`,
+    registryMismatch: true,
   }
 }

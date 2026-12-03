@@ -6,11 +6,13 @@
 # `readConsumerRegistry`, `lintConsumerNames`). This app authors ONE
 # `icon-consumer.yaml` (REQ-008), builds `icon-consumer.json` +
 # `consumer-registry.json` from it and resolves the search glyph through the
-# manifest slot. contracts v0.12.0 freezes the generation-bound
-# appearance-refresh protocol. The tuple is LOCAL-ONLY in this run: local gates
-# symlink it from .dev/ (gitignored), CI checks out the tags explicitly once
-# published.
-AGS_PLATFORM_VERSION := v1.9.0
+# manifest slot. v1.9.1 adds the runtime manifest loader
+# (`loadRuntimeConsumerManifest`, REQ-155): the app reads the
+# provisioned/bench-written projection first and falls back to the bundled
+# JSON. contracts v0.12.0 freezes the generation-bound appearance-refresh
+# protocol. The tuple is LOCAL-ONLY in this run: local gates symlink it from
+# .dev/ (gitignored), CI checks out the tags explicitly once published.
+AGS_PLATFORM_VERSION := v1.9.1
 CONTRACTS_VERSION := v0.12.0
 AGS_PLATFORM_REPO := https://github.com/RandomGenericUsername/ags-platform.git
 CONTRACTS_REPO := https://github.com/RandomGenericUsername/contracts.git
@@ -33,7 +35,7 @@ help:
 	@echo "make consumer-check  fail when the generated consumer artifacts are stale"
 	@echo ""
 	@echo "Local-only tuple: put a checkout/symlink at"
-	@echo "  .dev/ags-platform/v1.9.0  (or AGS_PLATFORM_DEV=/path/to/ags-platform)"
+	@echo "  .dev/ags-platform/v1.9.1  (or AGS_PLATFORM_DEV=/path/to/ags-platform)"
 	@echo "  .dev/contracts/v0.12.0    (or CONTRACTS_ROOT=/path/to/contracts)"
 
 # The platform shortcut. It MUST point outside node_modules: Node refuses to

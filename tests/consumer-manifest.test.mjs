@@ -33,7 +33,12 @@ import {
   readConsumerRegistry,
 } from "ags-platform/ports/consumer-manifest";
 import { readIconGroup } from "ags-platform/ports/icon-manifest";
-import { FALLBACK_SEARCH, slotAddress } from "../lib/consumer.ts";
+import { loadRuntimeConsumerManifest as loadRuntimeConsumerManifestCore } from "ags-platform/ports/consumer-runtime";
+import {
+  FALLBACK_SEARCH,
+  selectConsumerManifest,
+  slotAddress,
+} from "../lib/consumer.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -114,6 +119,97 @@ test("the slot lookup resolves the manifest address, with the fallback intact", 
   });
   assert.deepEqual(slotAddress(MANIFEST, "no-such-slot", FALLBACK_SEARCH), FALLBACK_SEARCH);
   assert.deepEqual(slotAddress(null, "selector-search", FALLBACK_SEARCH), FALLBACK_SEARCH);
+});
+
+test("the runtime manifest is preferred and its slot still resolves", () => {
+  const runtime = {
+    ...MANIFEST,
+    slots: MANIFEST.slots.map((slot) => ({ ...slot, variant: "search-alt" })),
+  };
+  const selected = selectConsumerManifest(
+    loadRuntimeConsumerManifestCore(runtime, MANIFEST, "wallpaper-selector"),
+    MANIFEST,
+    REGISTRY,
+    "wallpaper-selector",
+  );
+  assert.equal(selected.source, "runtime");
+  assert.deepEqual(
+    slotAddress(selected.manifest, "selector-search", FALLBACK_SEARCH),
+    { group: "ui", surface: "solid", variant: "search-alt" },
+  );
+});
+
+test("a missing or invalid runtime manifest falls back to the bundled copy", () => {
+  const missing = selectConsumerManifest(
+    loadRuntimeConsumerManifestCore(undefined, MANIFEST, "wallpaper-selector"),
+    MANIFEST,
+    REGISTRY,
+    "wallpaper-selector",
+  );
+  assert.equal(missing.source, "bundled");
+  assert.deepEqual(
+    slotAddress(missing.manifest, "selector-search", FALLBACK_SEARCH),
+    { group: "ui", surface: "solid", variant: "search" },
+  );
+
+  const invalid = selectConsumerManifest(
+    loadRuntimeConsumerManifestCore({ version: 99 }, MANIFEST, "wallpaper-selector"),
+    MANIFEST,
+    REGISTRY,
+    "wallpaper-selector",
+  );
+  assert.equal(invalid.source, "bundled");
+  assert.match(invalid.issue ?? "", /runtime manifest is invalid/);
+  assert.deepEqual(
+    slotAddress(invalid.manifest, "selector-search", FALLBACK_SEARCH),
+    { group: "ui", surface: "solid", variant: "search" },
+  );
+});
+
+test("a runtime manifest whose names miss the registry falls back to bundled", () => {
+  const runtime = {
+    ...MANIFEST,
+    panels: MANIFEST.panels.map((panel) => ({
+      ...panel,
+      trigger: { ...panel.trigger, open: "notRegistered" },
+    })),
+  };
+  const loaded = loadRuntimeConsumerManifestCore(runtime, MANIFEST, "wallpaper-selector");
+  assert.equal(loaded.source, "runtime");
+  assert.notDeepEqual(lintConsumerNames(loaded.manifest, REGISTRY), []);
+
+  const selected = selectConsumerManifest(
+    loaded,
+    MANIFEST,
+    REGISTRY,
+    "wallpaper-selector",
+  );
+  assert.equal(selected.source, "bundled");
+  assert.equal(selected.registryMismatch, true);
+  assert.match(selected.issue ?? "", /registry/);
+  assert.deepEqual(lintConsumerNames(selected.manifest, REGISTRY), []);
+  assert.deepEqual(
+    slotAddress(selected.manifest, "selector-search", FALLBACK_SEARCH),
+    { group: "ui", surface: "solid", variant: "search" },
+  );
+});
+
+test("the app binds the runtime loader and lints it against the registry", () => {
+  const binding = read("ui", "consumer.ts");
+  assert.match(binding, /from "ags-platform\/adapters\/consumer-runtime"/);
+  assert.match(
+    binding,
+    /loadRuntimeConsumerManifest\(CONSUMER_ID, manifestData\)/,
+  );
+  assert.match(binding, /selectConsumerManifest\(/);
+  assert.match(binding, /registryMismatch === true/);
+
+  const selection = read("lib", "consumer.ts");
+  assert.match(selection, /lintConsumerNames\(loaded\.manifest, registry\)/);
+  assert.match(
+    selection,
+    /loadRuntimeConsumerManifest as loadRuntimeConsumerManifestCore/,
+  );
 });
 
 test("the app resolves through the slot and keeps the symbolic fallback", () => {

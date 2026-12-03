@@ -278,9 +278,9 @@ test("the contracts v0.12.0 manifest schema agrees with the platform", () => {
   );
 });
 
-test("the Makefile pins the v1.9.0 platform / v0.12.0 contracts tuple", () => {
+test("the Makefile pins the v1.9.1 platform / v0.12.0 contracts tuple", () => {
   const makefile = readText("Makefile");
-  assert.match(makefile, /^AGS_PLATFORM_VERSION := v1\.9\.0$/m);
+  assert.match(makefile, /^AGS_PLATFORM_VERSION := v1\.9\.1$/m);
   assert.match(makefile, /^CONTRACTS_VERSION := v0\.12\.0$/m);
 });
 
