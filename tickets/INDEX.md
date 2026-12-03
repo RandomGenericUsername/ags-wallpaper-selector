@@ -18,6 +18,7 @@
 - [REQ-006-generations-v3/ticket.md](./REQ-006-generations-v3/ticket.md) — Move the wallpaper selector to Generations v3 | `done` | links: worktree `.worktrees/REQ-006/`, branch `ticket/REQ-006-generations-v3`; gates green, fast-forward merged to main, tagged v0.5.0
 - [REQ-007-icon-consumers/ticket.md](./REQ-007-icon-consumers/ticket.md) — Resolve the search glyph on the solid surface and declare icon usage | `done` | links: worktree `.worktrees/REQ-007/`, branch `ticket/REQ-007-icon-consumers`, tag `v0.6.30`
 - [REQ-008-icon-consumer-manifest/ticket.md](./REQ-008-icon-consumer-manifest/ticket.md) — Adopt the authored consumer manifest (icon-consumer.yaml) | `done` | links: worktree `.worktrees/REQ-008/`, branch `ticket/REQ-008-icon-consumer-manifest`, tag `v0.7.0`
+- [REQ-009-runtime-consumer-manifest/ticket.md](./REQ-009-runtime-consumer-manifest/ticket.md) — Load the runtime consumer manifest with a bundled fallback | `in-progress` | links: worktree `.worktrees/REQ-009/`, branch `ticket/REQ-009-runtime-consumer-manifest`; pin ags-platform `v1.9.1`, registry mismatch → bundled
 
 ## Bugs
 
